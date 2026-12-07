@@ -1,4 +1,49 @@
-# GOKU Android Assistant
+
+name: Build GOKU APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract project
+        run: |
+          mkdir project
+          unzip "GOKU-GitHub-Mobile-Build-Kit(1).zip" -d project
+
+      - name: Build APK
+        run: gradle -p project assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GOKU-APK
+          path: project/app/build/outputs/apk/debug/app-debug.apk
+ GOKU Android Assistant
 
 This starter Android project includes:
 - Tap-to-speak voice input with English (India) and Tamil (India) language selection.
